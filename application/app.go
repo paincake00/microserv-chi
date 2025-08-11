@@ -12,20 +12,23 @@ import (
 type App struct {
 	router http.Handler
 	rdb    *redis.Client
+	cfg    Config
 }
 
-func New() *App {
-	app := &App{
-		router: loadRoutes(),
-		rdb:    redis.NewClient(&redis.Options{}), // by default, address is "localhost:6379", no password, db number is 0
-	}
+// app constructor
+func New(config Config) *App {
+	app := &App{}
+
+	app.cfg = config
+	app.rdb = redis.NewClient(&redis.Options{}) // by default, address is "localhost:6379", no password, db number is 0
+	app.loadRoutes()
 
 	return app
 }
 
 func (a *App) Start(ctx context.Context) error {
 	server := &http.Server{
-		Addr:    ":3000",
+		Addr:    fmt.Sprintf(":%d", a.cfg.ServerPort),
 		Handler: a.router, // *chi.Mux implements http.Handler
 	}
 
@@ -40,7 +43,7 @@ func (a *App) Start(ctx context.Context) error {
 		}
 	}()
 
-	fmt.Println("Starting server on :3000")
+	fmt.Println("Starting server on port", a.cfg.ServerPort)
 
 	ch := make(chan error, 1)
 

@@ -11,13 +11,13 @@ type Order struct {
 	CustomerID  uuid.UUID  `json:"customer_id"`
 	LineItems   []LineItem `json:"line_items"`
 	CreatedAt   *time.Time `json:"created_at"`
-	ShipppedAt  *time.Time `json:"shipped_at"`
+	ShippedAt   *time.Time `json:"shipped_at"`
 	CompletedAt *time.Time `json:"completed_at"`
 }
 
 // позиция в заказе
 type LineItem struct {
-	ItemID   uuid.UUID
-	Quantity uint
-	Price    uint // цена за единицу товара
+	ItemID   uuid.UUID `json:"item_id"`
+	Quantity uint      `json:"quantity"` // количество товара
+	Price    uint      `json:"price"`    // цена за единицу товара
 }

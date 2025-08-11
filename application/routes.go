@@ -7,9 +7,12 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 
 	"github.com/paincake00/microserv-chi/handler"
+	"github.com/paincake00/microserv-chi/repository/order"
 )
 
-func loadRoutes() *chi.Mux {
+func (a *App) loadRoutes() {
+	/// start: init router dependency
+
 	router := chi.NewRouter()
 
 	router.Use(middleware.Logger)
@@ -19,13 +22,19 @@ func loadRoutes() *chi.Mux {
 	})
 
 	// Add new sub router
-	router.Route("/orders", loadOrderRoutes)
+	router.Route("/orders", a.loadOrderRoutes)
 
-	return router
+	/// end: init router dependency
+
+	a.router = router // add router dependency
 }
 
-func loadOrderRoutes(router chi.Router) {
-	orderHandler := &handler.Order{}
+func (a *App) loadOrderRoutes(router chi.Router) {
+	orderHandler := &handler.Order{
+		Repo: &order.RedisRepo{
+			Client: a.rdb,
+		},
+	}
 
 	router.Post("/", orderHandler.Create)
 	router.Get("/", orderHandler.List)
